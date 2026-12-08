@@ -764,6 +764,14 @@ using Slong = long long;
 #endif
          }
 
+#if !defined(__BAMBU__) || defined(__BAMBU_SIM__)
+         __FORCE_INLINE void clear_padding()
+         {
+            constexpr auto value_bytes = (W0 + 7) / 8;
+            __builtin_memset(reinterpret_cast<char*>(&v) + value_bytes, 0, sizeof(v) - value_bytes);
+         }
+#endif
+
          __FORCE_INLINE explicit constexpr iv_base()
          {
             if(__AC_IS_CONST_EVAL())
@@ -773,6 +781,10 @@ using Slong = long long;
                initialized = true;
 #endif
             }
+#if !defined(__BAMBU__) || defined(__BAMBU_SIM__)
+            else
+               clear_padding();
+#endif
          }
          __FORCE_INLINE explicit constexpr iv_base(const iv_base& b) = delete;
          __FORCE_INLINE constexpr iv_base(iv_base&& b) = delete;
@@ -781,6 +793,10 @@ using Slong = long long;
          __FORCE_INLINE constexpr iv_base(const iv_base<N2, C2, W2, S2>& b)
          {
             constexpr int M = AC_MIN(N, N2);
+#if !defined(__BAMBU__) || defined(__BAMBU_SIM__)
+            if(!__AC_IS_CONST_EVAL())
+               clear_padding();
+#endif
             reset();
             LOOP(int, i, 0, exclude, M, { set(i, b[i]); });
             if(M < N)
