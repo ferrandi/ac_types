@@ -666,6 +666,16 @@ using Slong = long long;
          template <int, bool, int, bool>
          friend class iv_base;
 
+#if !defined(__BAMBU__) || defined(__BAMBU_SIM__)
+         // With clang 16-18 a _BitInt store writes only the value bytes, so the padding keeps the old memory and two
+         // equal values can differ byte by byte (PandA-bambu#446).
+         __FORCE_INLINE void clear_padding()
+         {
+            constexpr auto value_bytes = (W0 + 7) / 8;
+            __builtin_memset(reinterpret_cast<char*>(&v) + value_bytes, 0, sizeof(v) - value_bytes);
+         }
+#endif
+
        public:
          __FORCE_INLINE constexpr void assign_int64(Slong l)
          {
@@ -773,6 +783,10 @@ using Slong = long long;
                initialized = true;
 #endif
             }
+#if !defined(__BAMBU__) || defined(__BAMBU_SIM__)
+            else
+               clear_padding();
+#endif
          }
          __FORCE_INLINE explicit constexpr iv_base(const iv_base& b) = delete;
          __FORCE_INLINE constexpr iv_base(iv_base&& b) = delete;
@@ -781,6 +795,10 @@ using Slong = long long;
          __FORCE_INLINE constexpr iv_base(const iv_base<N2, C2, W2, S2>& b)
          {
             constexpr int M = AC_MIN(N, N2);
+#if !defined(__BAMBU__) || defined(__BAMBU_SIM__)
+            if(!__AC_IS_CONST_EVAL())
+               clear_padding();
+#endif
             reset();
             LOOP(int, i, 0, exclude, M, { set(i, b[i]); });
             if(M < N)

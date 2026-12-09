@@ -19,7 +19,7 @@ permissions:
 jobs:
   acmath-tests:
     name: "${{ matrix.compiler }} ${{ matrix.flags || '(default)' }}"
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -34,6 +34,7 @@ jobs:
             flags: -std=c++17
           - compiler: clang++-16
             flags: -std=c++17
+            os: ubuntu-24.04
 
     steps:
       - name: Checkout ac_types
